@@ -1,7 +1,9 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.gstatic.com 'sha256-TCPPJDbqUBG5oOSRwRY0uF9nFTrqYHXYMGhN9MymnQA=' 'sha256-6z99EiKuBSqWj07bGtNFJht8PUJiavmxXxyv8whGJtE='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://*.googleapis.com; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
 <title>Admin — Reviews</title>
 <style>
@@ -31,9 +33,11 @@
  #msg,#nmsg{margin-top:8px;text-align:center;color:#e8b55a;}
  #rhead{margin:22px 0 12px;}
  .item{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid #232b3d;padding-top:10px;margin-top:10px;}
+ button:disabled{opacity:.45;cursor:not-allowed;} #tries{margin-top:10px;font-size:13px;color:#8b95ab;}
 </style>
 </head>
 <body>
+<script>if(window.top!==window.self){document.documentElement.textContent="";window.stop();}</script>
 <main>
 <header><h2>Admin <span>Panel</span></h2><button id="out" class="ghost" hidden>লগআউট</button></header>
 <form id="login" class="card">
@@ -41,7 +45,8 @@
  <h3>অ্যাডমিন লগইন</h3>
  <input id="email" type="email" placeholder="ইমেইল" autocomplete="username" required>
  <input id="pass" type="password" placeholder="পাসওয়ার্ড" autocomplete="current-password" required>
- <button>লগইন</button>
+ <button id="lbtn">লগইন</button>
+ <p id="tries"></p>
 </form>
 <p id="msg"></p>
 <div id="stats" class="stats" hidden>
@@ -70,15 +75,55 @@
 </main>
 <script type="module">
 import {firebaseConfig} from './firebase-config.js';
-const V='https://www.gstatic.com/firebasejs/12.0.0/';
+const V='https://www.gstatic.com/firebasejs/13.5.1/';
 const $=id=>document.getElementById(id);
 const {initializeApp}=await import(V+'firebase-app.js');
 const a=await import(V+'firebase-auth.js');
 const f=await import(V+'firebase-firestore.js');
-const app=initializeApp(firebaseConfig), auth=a.getAuth(app), db=f.getFirestore(app);
-$('login').onsubmit=async e=>{e.preventDefault(); try{await a.signInWithEmailAndPassword(auth,$('email').value,$('pass').value);}catch(err){$('msg').textContent='লগইন হয়নি: '+err.code;}};
+const app=initializeApp(firebaseConfig), auth=a.initializeAuth(app,{persistence:a.browserSessionPersistence}), db=f.getFirestore(app);
+// Rate limit: 5 tries. When all are used, 1 try returns every 5 minutes.
+const MAX=5, STEP=5*60*1000, KEY='adminTries';
+let memory={left:MAX,since:0}, busy=false;
+function readTries(){
+ let t=memory;
+ try{const v=JSON.parse(localStorage.getItem(KEY)); if(v&&Number.isInteger(v.left)&&v.left>=0&&v.left<=MAX&&Number.isFinite(v.since)) t=v;}catch(e){}
+ t={left:t.left,since:t.since};
+ if(t.since){
+  const n=Math.max(0,Math.floor((Date.now()-t.since)/STEP));
+  t.left=Math.min(MAX,t.left+n); t.since+=n*STEP;
+  if(t.left===MAX) t.since=0;
+ }
+ return t;
+}
+function saveTries(t){memory=t; try{localStorage.setItem(KEY,JSON.stringify(t));}catch(e){}}
+function useTry(){const t=readTries(); if(t.left>0) t.left--; if(t.left===0&&!t.since) t.since=Date.now(); saveTries(t);}
+function showTries(){
+ const t=readTries(); $('lbtn').disabled=busy||t.left===0;
+ if(t.left===0){
+  const s=Math.max(1,Math.ceil((t.since+STEP-Date.now())/1000));
+  $('tries').textContent='চেষ্টা শেষ। পরের চেষ্টা পাবেন '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+' পর';
+ }else $('tries').textContent='বাকি চেষ্টা: '+t.left+'/'+MAX;
+}
+const WRONG=['auth/invalid-credential','auth/wrong-password','auth/user-not-found','auth/invalid-email','auth/user-disabled','auth/missing-password'];
+$('login').onsubmit=async e=>{
+ e.preventDefault();
+ if(busy||readTries().left===0) return showTries();
+ busy=true; showTries(); $('msg').textContent='';
+ try{await a.signInWithEmailAndPassword(auth,$('email').value.trim(),$('pass').value);}
+ catch(err){
+  if(WRONG.includes(err.code)){useTry(); $('msg').textContent='ইমেইল বা পাসওয়ার্ড ভুল।';}
+  else $('msg').textContent='লগইন হয়নি: '+err.code;
+ }
+ $('pass').value=''; busy=false; showTries();
+};
+showTries(); setInterval(showTries,1000);
 $('out').onclick=()=>a.signOut(auth);
-a.onAuthStateChanged(auth,u=>{$('login').hidden=!!u; $('out').hidden=!u; $('list').textContent=''; $('msg').textContent=''; $('nform').hidden=!u; $('stats').hidden=true; $('pform').hidden=$('rhead').hidden=!u; $('pform').reset(); $('plist').textContent=''; $('pmsg').textContent=''; $('nform').reset(); $('nmsg').textContent=''; if(u){load(); loadNotice(); loadProjects();}});
+a.onAuthStateChanged(auth,async u=>{
+if(u){
+ try{await f.getDocs(f.collection(db,'reviews')); saveTries({left:MAX,since:0}); showTries();}
+ catch(err){await a.signOut(auth); $('msg').textContent=err.code==='permission-denied'?'এই অ্যাকাউন্টের অ্যাডমিন অনুমতি নেই।':'যাচাই করা যায়নি: '+err.code; return;}
+}
+$('login').hidden=!!u; $('out').hidden=!u; $('list').textContent=''; if(u) $('msg').textContent=''; $('nform').hidden=!u; $('stats').hidden=true; $('pform').hidden=$('rhead').hidden=!u; $('pform').reset(); $('plist').textContent=''; $('pmsg').textContent=''; $('nform').reset(); $('nmsg').textContent=''; if(u){load(); loadNotice(); loadProjects();}});
 const noticeRef=f.doc(db,'settings','notice');
 async function loadNotice(){
  try{const n=(await f.getDoc(noticeRef)).data()||{}; $('nbn').value=n.bn||''; $('nen').value=n.en||''; $('nshow').checked=!!n.show;}

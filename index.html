@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.gstatic.com 'sha256-xb0TfijYkqArgVza8X+rTUsxSryBosg2KyrelEGuNt8=' 'sha256-3xuR/WgL8wX8CvorkjmvUUZ/BM7fXsYYJkdP/E0Wbhg=' 'sha256-LXJ0IuiGG2FdSxfZwYdyEMJMvcoHM5kucnxZFQlSpZs='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://*.googleapis.com; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Developer Habib — Web Developer</title>
 <meta name="description" content="Developer Habib — Web developer building fast, clean, custom websites for businesses and personal brands. Portfolio sites, landing pages, business websites and redesigns.">
@@ -1219,7 +1221,7 @@
 </script>
 <script type="module">
 import {firebaseConfig} from './firebase-config.js';
-const V='https://www.gstatic.com/firebasejs/12.0.0/';
+const V='https://www.gstatic.com/firebasejs/13.5.1/';
 if(!firebaseConfig.apiKey.startsWith('PASTE')){
  const {initializeApp}=await import(V+'firebase-app.js');
  const f=await import(V+'firebase-firestore.js');
@@ -1228,7 +1230,7 @@ if(!firebaseConfig.apiKey.startsWith('PASTE')){
   const d=new FormData(form); if(d.get('website')) return;
   const btn=form.querySelector('button'); btn.disabled=true;
   try{ await f.addDoc(col,{name:d.get('name').trim(),text:d.get('text').trim(),rating:Number(d.get('rating')),approved:false,createdAt:f.serverTimestamp()}); form.reset(); say('sent'); }
-  catch(err){ console.error(err); say('fail'); }
+  catch(err){ say('fail'); }
   btn.disabled=false;
  };
  f.getDoc(f.doc(col.firestore,'settings','notice')).then(d=>{
@@ -1237,7 +1239,7 @@ if(!firebaseConfig.apiKey.startsWith('PASTE')){
   box.querySelector('.n-bn').textContent=n.bn||n.en;
   box.querySelector('.n-en').textContent=n.en||n.bn;
   box.hidden=!(n.bn||n.en);
- }).catch(console.error);
+ }).catch(()=>{});
  f.getDocs(f.collection(col.firestore,'projects')).then(ps=>{
   const mark=document.querySelector('#work .project-empty');
   ps.docs.map(x=>x.data()).sort((a,b)=>(a.createdAt?.seconds||0)-(b.createdAt?.seconds||0)).forEach(p=>{
@@ -1248,7 +1250,7 @@ if(!firebaseConfig.apiKey.startsWith('PASTE')){
    add('div',p.category,'cat'); add('h3',p.title); add('p',p.desc); if(linked) add('span','→ '+p.link.replace(/^https:\/\//,'').split('/')[0],'project-link');
    if(mark) mark.before(c);
   });
- }).catch(console.error);
+ }).catch(()=>{});
  const snap=await f.getDocs(f.query(col,f.where('approved','==',true)));
  if(!snap.empty){
   const list=document.getElementById('reviewList'); list.textContent='';
