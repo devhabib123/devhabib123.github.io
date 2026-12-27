@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Admin — Reviews</title>
+<style>
+ *{box-sizing:border-box;margin:0;padding:0;}
+ body{font-family:system-ui,'Hind Siliguri',sans-serif;background:radial-gradient(circle at 50% 0,#14263a,#0a0e17 60%) fixed #0a0e17;color:#dbe1ee;min-height:100vh;line-height:1.6;}
+ main{max-width:560px;margin:0 auto;padding:20px 16px 48px;}
+ [hidden]{display:none!important;}
+ header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px;}
+ h2{font-size:21px;color:#fff;} h2 span{color:#4fd1a5;} h3{color:#fff;font-size:17px;margin-bottom:12px;}
+ input{font:inherit;display:block;width:100%;margin-bottom:12px;padding:13px 14px;border-radius:10px;border:1px solid #2a344a;background:#0d121d;color:#fff;}
+ input:focus{outline:2px solid #4fd1a5;border-color:transparent;}
+ button{font-family:inherit;font-size:15px;font-weight:600;padding:10px 18px;border-radius:10px;border:0;background:#4fd1a5;color:#07130f;cursor:pointer;}
+ button:active{transform:scale(.97);}
+ button.del{background:rgba(224,99,122,.14);color:#ff8ca0;}
+ button.ghost{background:transparent;border:1px solid #2a344a;color:#dbe1ee;}
+ .card{background:#121826;border:1px solid #232b3d;border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 10px 30px rgba(0,0,0,.3);overflow-wrap:anywhere;}
+ #login{margin-top:12vh;padding:28px 22px;text-align:center;} #login button{width:100%;padding:13px;}
+ #login .lock{font-size:36px;}
+ .check{display:flex;align-items:center;gap:10px;margin:2px 0 14px;} .check input{width:20px;height:20px;margin:0;accent-color:#4fd1a5;}
+ .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px;}
+ .stats div{background:#121826;border:1px solid #232b3d;border-radius:14px;padding:12px;text-align:center;font-size:13px;color:#8b95ab;}
+ .stats b{display:block;font-size:24px;color:#4fd1a5;}
+ .badge{display:inline-block;font-size:12px;padding:3px 10px;border-radius:20px;background:rgba(232,181,90,.15);color:#e8b55a;}
+ .badge.ok{background:rgba(79,209,165,.15);color:#4fd1a5;}
+ .name{font-weight:700;color:#fff;margin-top:10px;} .stars{color:#e8b55a;letter-spacing:2px;} .text{color:#aab3c7;margin:6px 0 14px;}
+ .card .row{display:flex;gap:8px;}
+ #msg,#nmsg{margin-top:8px;text-align:center;color:#e8b55a;}
+ #rhead{margin:22px 0 12px;}
+ .item{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid #232b3d;padding-top:10px;margin-top:10px;}
+</style>
+</head>
+<body>
+<main>
+<header><h2>Admin <span>Panel</span></h2><button id="out" class="ghost" hidden>লগআউট</button></header>
+<form id="login" class="card">
+ <div class="lock">🔐</div>
+ <h3>অ্যাডমিন লগইন</h3>
+ <input id="email" type="email" placeholder="ইমেইল" autocomplete="username" required>
+ <input id="pass" type="password" placeholder="পাসওয়ার্ড" autocomplete="current-password" required>
+ <button>লগইন</button>
+</form>
+<p id="msg"></p>
+<div id="stats" class="stats" hidden>
+ <div><b id="sAll">0</b>মোট রিভিউ</div><div><b id="sWait">0</b>অপেক্ষমাণ</div><div><b id="sOk">0</b>অনুমোদিত</div>
+</div>
+<form id="nform" class="card" hidden>
+ <h3>📢 নোটিশ বার</h3>
+ <input id="nbn" placeholder="বাংলা নোটিশ" maxlength="200">
+ <input id="nen" placeholder="English notice (ঐচ্ছিক)" maxlength="200">
+ <label class="check"><input id="nshow" type="checkbox">সাইটে দেখান</label>
+ <button>সেভ করুন</button>
+ <p id="nmsg"></p>
+</form>
+<form id="pform" class="card" hidden>
+ <h3>💼 নতুন প্রজেক্ট যোগ করুন</h3>
+ <input id="ptitle" placeholder="প্রজেক্টের নাম" maxlength="80" required>
+ <input id="pcat" placeholder="ধরন (যেমন: Business Website)" maxlength="40">
+ <input id="pdesc" placeholder="ছোট বিবরণ" maxlength="300" required>
+ <input id="plink" type="url" placeholder="লিংক https://... (ঐচ্ছিক)" pattern="https://.*" maxlength="300">
+ <button>প্রজেক্ট যোগ করুন</button>
+ <p id="pmsg"></p>
+ <div id="plist"></div>
+</form>
+<h3 id="rhead" hidden>⭐ রিভিউ</h3>
+<div id="list"></div>
+</main>
+<script type="module">
+import {firebaseConfig} from './firebase-config.js';
+const V='https://www.gstatic.com/firebasejs/12.0.0/';
+const $=id=>document.getElementById(id);
+const {initializeApp}=await import(V+'firebase-app.js');
+const a=await import(V+'firebase-auth.js');
+const f=await import(V+'firebase-firestore.js');
+const app=initializeApp(firebaseConfig), auth=a.getAuth(app), db=f.getFirestore(app);
+$('login').onsubmit=async e=>{e.preventDefault(); try{await a.signInWithEmailAndPassword(auth,$('email').value,$('pass').value);}catch(err){$('msg').textContent='লগইন হয়নি: '+err.code;}};
+$('out').onclick=()=>a.signOut(auth);
+a.onAuthStateChanged(auth,u=>{$('login').hidden=!!u; $('out').hidden=!u; $('list').textContent=''; $('msg').textContent=''; $('nform').hidden=!u; $('stats').hidden=true; $('pform').hidden=$('rhead').hidden=!u; $('pform').reset(); $('plist').textContent=''; $('pmsg').textContent=''; $('nform').reset(); $('nmsg').textContent=''; if(u){load(); loadNotice(); loadProjects();}});
+const noticeRef=f.doc(db,'settings','notice');
+async function loadNotice(){
+ try{const n=(await f.getDoc(noticeRef)).data()||{}; $('nbn').value=n.bn||''; $('nen').value=n.en||''; $('nshow').checked=!!n.show;}
+ catch(err){$('nmsg').textContent='লোড হয়নি: '+err.code;}
+}
+$('nform').onsubmit=async e=>{e.preventDefault(); $('nmsg').textContent='';
+ try{await f.setDoc(noticeRef,{bn:$('nbn').value.trim(),en:$('nen').value.trim(),show:$('nshow').checked}); $('nmsg').textContent='সেভ হয়েছে ✅';}
+ catch(err){$('nmsg').textContent='সেভ হয়নি: '+err.code;}
+};
+const projects=f.collection(db,'projects');
+async function loadProjects(){
+ try{
+  const snap=await f.getDocs(projects), box=$('plist'); box.textContent='';
+  snap.docs.sort((x,y)=>(y.data().createdAt?.seconds||0)-(x.data().createdAt?.seconds||0)).forEach(d=>{
+   const row=document.createElement('div'); row.className='item';
+   const name=document.createElement('span'); name.textContent=d.data().title;
+   const b=document.createElement('button'); b.type='button'; b.className='del'; b.textContent='Delete';
+   b.onclick=async()=>{if(!confirm('মুছে ফেলবেন?')) return; try{await f.deleteDoc(d.ref); await loadProjects();}catch(err){$('pmsg').textContent='মোছা যায়নি: '+err.code;}};
+   row.append(name,b); box.appendChild(row);
+  });
+ }catch(err){$('pmsg').textContent='লোড হয়নি: '+err.code;}
+}
+$('pform').onsubmit=async e=>{e.preventDefault(); $('pmsg').textContent='';
+ const btn=$('pform').querySelector('button'); btn.disabled=true;
+ try{await f.addDoc(projects,{title:$('ptitle').value.trim(),category:$('pcat').value.trim(),desc:$('pdesc').value.trim(),link:$('plink').value.trim(),createdAt:f.serverTimestamp()});
+  $('pform').reset(); $('pmsg').textContent='যোগ হয়েছে ✅'; await loadProjects();}
+ catch(err){$('pmsg').textContent='যোগ হয়নি: '+err.code;}
+ btn.disabled=false;
+};
+async function load(){
+ try{
+  const snap=await f.getDocs(f.collection(db,'reviews'));
+  const list=$('list'); list.textContent='';
+  const ok=snap.docs.filter(d=>d.data().approved).length;
+  $('sAll').textContent=snap.size; $('sOk').textContent=ok; $('sWait').textContent=snap.size-ok; $('stats').hidden=false;
+  if(snap.empty){const c=document.createElement('div');c.className='card';c.textContent='কোনো রিভিউ নেই।';list.appendChild(c);return;}
+  snap.docs.sort((x,y)=>Number(x.data().approved)-Number(y.data().approved)).forEach(d=>{
+   const r=d.data(), c=document.createElement('div'); c.className='card';
+   const add=(tag,v,cls,to=c)=>{const el=document.createElement(tag);el.textContent=v;el.className=cls;to.appendChild(el);return el;};
+   add('span',r.approved?'✅ সাইটে দেখাচ্ছে':'⏳ অপেক্ষমাণ',r.approved?'badge ok':'badge');
+   add('p',r.name,'name'); add('p','★'.repeat(r.rating),'stars'); add('p',r.text,'text');
+   const row=add('div','','row');
+   const btn=(label,cls,fn)=>{const b=document.createElement('button');b.textContent=label;b.className=cls;b.onclick=async()=>{try{await fn();await load();}catch(err){$('msg').textContent=err.code;}};row.appendChild(b);};
+   btn(r.approved?'লুকান':'Approve',r.approved?'ghost':'',()=>f.updateDoc(d.ref,{approved:!r.approved}));
+   btn('Delete','del',async()=>{if(confirm('মুছে ফেলবেন?')) await f.deleteDoc(d.ref);});
+   list.appendChild(c);
+  });
+ }catch(err){$('msg').textContent='অনুমতি নেই বা সেটআপ বাকি: '+err.code;}
+}
+</script>
+</body>
+</html>
