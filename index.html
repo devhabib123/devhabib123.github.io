@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.gstatic.com 'sha256-xb0TfijYkqArgVza8X+rTUsxSryBosg2KyrelEGuNt8=' 'sha256-nd9VdLqE8SOBU7VKPa0s/KFJDQ4j2VbVJ4DXicHAO+E=' 'sha256-LXJ0IuiGG2FdSxfZwYdyEMJMvcoHM5kucnxZFQlSpZs='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://*.googleapis.com; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.gstatic.com 'sha256-xb0TfijYkqArgVza8X+rTUsxSryBosg2KyrelEGuNt8=' 'sha256-1IrF/RO/tiRbW5wRUSvTDOPRYjcIWnmDfwRSV3tvwDk=' 'sha256-LXJ0IuiGG2FdSxfZwYdyEMJMvcoHM5kucnxZFQlSpZs='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://*.googleapis.com; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Developer Habib — Web Developer &amp; Content Creator</title>
@@ -813,8 +813,11 @@
   #notice .n-bn, :root[lang="bn"] #notice .n-en{display:none;}
   :root[lang="bn"] #notice .n-bn{display:inline;}
   .photo-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-top:28px;}
-  .photo-grid img{width:100%; height:auto; aspect-ratio:3/4; object-fit:cover; border-radius:12px; border:1px solid var(--line);}
+  .photo-grid img{width:100%; height:auto; border-radius:12px; border:1px solid var(--line);}
   @media(min-width:700px){.photo-grid{grid-template-columns:repeat(5,1fr);}}
+  #viewer{width:auto; max-width:95vw; max-height:95vh; padding:10px; text-align:center; overflow:hidden;}
+  #viewer img{display:block; margin:0 auto 10px; max-width:100%; max-height:calc(95vh - 90px); width:auto; height:auto;}
+  #viewer .btn{border:0; cursor:pointer;}
 </style>
 </head>
 <body>
@@ -832,7 +835,7 @@
         <a href="#faq">FAQ</a>
         <a href="#skills">Skills</a>
         <a href="#contact">Contact</a>
-      </div><div class="nav-right"><button class="icon-btn" id="langBtn" type="button" aria-label="Change language">বাং</button><button class="icon-btn" id="themeBtn" type="button" aria-label="Dark or light mode">☀</button></div>
+      </div><div class="nav-right"><button class="icon-btn" id="langBtn" type="button" aria-label="Change language">বাং</button><button class="icon-btn" id="themeBtn" type="button" aria-label="Dark or light mode">☾</button></div>
     
     </div>
   </nav>
@@ -884,7 +887,7 @@
     </div>
   </section>
 
-  <section id="photos"><div class="wrap"><div class="sec-tag mono">./photos.sh</div><div class="sec-title reveal">Photos</div><div class="photo-grid"><img src="images/developer-habib-1.jpg" alt="Developer Habib — photo 1" width="1086" height="1448" loading="lazy"><img src="images/developer-habib-2.jpg" alt="Developer Habib — photo 2" width="1086" height="1448" loading="lazy"><img src="images/developer-habib-3.jpg" alt="Developer Habib — photo 3" width="1086" height="1448" loading="lazy"><img src="images/developer-habib-4.jpg" alt="Developer Habib — photo 4" width="1086" height="1448" loading="lazy"><img src="images/developer-habib-5.jpg" alt="Developer Habib — photo 5" width="1086" height="1448" loading="lazy"></div></div></section>
+  <section id="photos"><div class="wrap"><div class="sec-tag mono">./photos.sh</div><div class="sec-title reveal">Photos</div><div class="photo-grid"><img src="images/developer-habib-1.jpg?v=3" alt="Developer Habib — photo 1" width="1086" height="1448" loading="lazy"><img src="images/developer-habib-2.jpg?v=3" alt="Developer Habib — photo 2" width="1086" height="1448" loading="lazy"><img src="images/developer-habib-3.jpg?v=3" alt="Developer Habib — photo 3" width="1086" height="1448" loading="lazy"><img src="images/developer-habib-4.jpg?v=3" alt="Developer Habib — photo 4" width="1086" height="1448" loading="lazy"><img src="images/developer-habib-5.jpg?v=3" alt="Developer Habib — photo 5" width="1086" height="1448" loading="lazy"></div></div></section>
 
   <section id="services"><div class="wrap"><div class="sec-tag mono">./services.sh</div><div class="sec-title reveal">Services</div><div style="margin-top:28px"><div class="trust-grid"><div class="trust-card"><h4>E-Commerce / Online Shop</h4><p>Product pages, cart and order system.</p></div><div class="trust-card"><h4>Business Website</h4><p>Present your company and services.</p></div><div class="trust-card"><h4>Restaurant Website</h4><p>Menu, location and order or booking info.</p></div><div class="trust-card"><h4>Portfolio & Blog Website</h4><p>Show your work and publish articles.</p></div><div class="trust-card"><h4>Landing Page</h4><p>One page to promote a product or offer.</p></div><div class="trust-card"><h4>School / Coaching Website</h4><p>Notices, admission and class information.</p></div><div class="trust-card"><h4>WordPress Website</h4><p>Easy to update by yourself.</p></div><div class="trust-card"><h4>Website Redesign</h4><p>A fresh, mobile-friendly look for an old site.</p></div><div class="trust-card"><h4>Bug Fixing & Maintenance</h4><p>Fix errors and keep the site updated.</p></div><div class="trust-card"><h4>Custom Website</h4><p>Something different? Tell me your idea.</p></div></div></div></div></section>
   <section id="trust">
@@ -1073,6 +1076,7 @@
   </section>
 
   <dialog id="details"><h3>Project details</h3><p>A responsive one-page portfolio with a services list, project showcase, reviews, FAQ and Telegram contact.</p><p>Built with HTML, CSS and JavaScript. Includes Bangla/English and dark/light modes.</p><form method="dialog"><button class="btn solid">Close</button></form></dialog>
+  <dialog id="viewer" aria-label="Full photo"><img id="viewerImg" src="data:," alt=""><form method="dialog"><button class="btn solid">✕ Close</button></form></dialog>
   <footer>© 2026 Developer Habib — All rights reserved</footer>
 
 <script>
@@ -1225,11 +1229,17 @@
   nodes.forEach(function(x){x[0].nodeValue= lang==='bn' ? x[1].match(/^\s*/)[0]+T[x[2]]+x[1].match(/\s*$/)[0] : x[1];});
   root.lang=lang; root.dataset.theme=theme;
   document.getElementById('langBtn').textContent= lang==='bn'?'EN':'বাং';
-  document.getElementById('themeBtn').textContent= theme==='dark'?'☀':'☾';
+  document.getElementById('themeBtn').textContent= theme==='dark'?'☾':'☀';
  }
  document.getElementById('langBtn').onclick=function(){lang=lang==='bn'?'en':'bn';save('lang',lang);apply();};
  document.getElementById('themeBtn').onclick=function(){theme=theme==='dark'?'light':'dark';save('theme',theme);apply();};
  document.getElementById('openDetails').onclick=function(){document.getElementById('details').showModal();};
+ document.querySelectorAll('.photo-grid img, img[alt="Developer Habib"]').forEach(function(im){
+  im.tabIndex=0; im.setAttribute('role','button'); im.style.cursor='zoom-in';
+  function open(){var v=document.getElementById('viewerImg'); v.src=im.src; v.alt=im.alt; document.getElementById('viewer').showModal();}
+  im.onclick=open; im.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault(); open();}};
+ });
+ document.getElementById('viewer').onclick=function(e){if(e.target===this) this.close();};
  apply();
  window.say=function(k){document.getElementById('reviewMsg').textContent=M[k][lang==='bn'?1:0];};
  document.getElementById('reviewForm').onsubmit=function(e){e.preventDefault(); if(window.sendReview) window.sendReview(e.target); else say('fail');};
